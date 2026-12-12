@@ -1,0 +1,40 @@
+{
+  "seed": 42,
+  "months": 24,
+  "start": "2025-01",
+  "fixed_recurring_merchants": [
+    "Landlord Rent",
+    "Rogers",
+    "Telus Internet",
+    "GoodLife Fitness",
+    "ICBC Insurance",
+    "Netflix",
+    "Spotify",
+    "Apple iCloud",
+    "Disney Plus",
+    "Compass Transit"
+  ],
+  "variable_recurring_merchants": [
+    "BC Hydro"
+  ],
+  "anomaly_events": [
+    {
+      "date": "2025-08-12",
+      "merchant": "West End Dental",
+      "category_true": "Health",
+      "amount": 640.0
+    },
+    {
+      "date": "2026-03-14",
+      "merchant": "Best Buy",
+      "category_true": "Shopping",
+      "amount": 1899.0
+    },
+    {
+      "date": "2026-06-08",
+      "merchant": "Canadian Tire",
+      "category_true": "Transport",
+      "amount": 1150.37
+    }
+  ]
+}
