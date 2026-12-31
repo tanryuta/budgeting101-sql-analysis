@@ -1,0 +1,39 @@
+Date,Description,Amount,Balance,Category
+2026-07-01,Salary,3200.00,3200.00,Income
+2026-07-01,Side gig,380.00,3580.00,Income
+2026-07-01,Rent,-1500.00,2080.00,Rent & fees
+2026-07-01,Groceries,-560.00,1520.00,Food
+2026-07-01,Transport,-230.00,1290.00,Transport
+2026-07-01,Subscriptions,-120.00,1170.00,Subscriptions
+2026-08-01,Salary,3200.00,4370.00,Income
+2026-08-01,Side gig,450.00,4820.00,Income
+2026-08-01,Rent,-1500.00,3320.00,Rent & fees
+2026-08-01,Groceries,-650.00,2670.00,Food
+2026-08-01,Transport,-260.00,2410.00,Transport
+2026-08-01,Subscriptions,-120.00,2290.00,Subscriptions
+2026-09-01,Salary,3200.00,5490.00,Income
+2026-09-01,Side gig,250.00,5740.00,Income
+2026-09-01,Rent,-1500.00,4240.00,Rent & fees
+2026-09-01,Groceries,-590.00,3650.00,Food
+2026-09-01,Transport,-240.00,3410.00,Transport
+2026-09-01,Subscriptions,-120.00,3290.00,Subscriptions
+2026-09-01,Shopping,-180.00,3110.00,Other
+2026-10-01,Salary,3200.00,6310.00,Income
+2026-10-01,Side gig,520.00,6830.00,Income
+2026-10-01,Rent,-1500.00,5330.00,Rent & fees
+2026-10-01,Groceries,-720.00,4610.00,Food
+2026-10-01,Transport,-310.00,4300.00,Transport
+2026-10-01,Subscriptions,-120.00,4180.00,Subscriptions
+2026-11-01,Salary,3200.00,7380.00,Income
+2026-11-01,Side gig,300.00,7680.00,Income
+2026-11-01,Rent,-1500.00,6180.00,Rent & fees
+2026-11-01,Groceries,-630.00,5550.00,Food
+2026-11-01,Transport,-220.00,5330.00,Transport
+2026-11-01,Subscriptions,-120.00,5210.00,Subscriptions
+2026-11-01,Shopping,-95.00,5115.00,Other
+2026-12-01,Salary,3200.00,8315.00,Income
+2026-12-01,Side gig,400.00,8715.00,Income
+2026-12-01,Rent,-1500.00,7215.00,Rent & fees
+2026-12-01,Groceries,-600.00,6615.00,Food
+2026-12-01,Transport,-250.00,6365.00,Transport
+2026-12-01,Subscriptions,-120.00,6245.00,Subscriptions

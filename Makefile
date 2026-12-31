@@ -1,7 +1,7 @@
 # Convenience targets. Everything is also runnable directly with `python -m scripts.<name>`.
 PY ?= python3
 
-.PHONY: all data db checks queries evaluate tune bench figures test slow-test clean
+.PHONY: all data db checks queries evaluate tune bench figures test slow-test app clean
 
 all: data db checks queries evaluate
 
@@ -28,6 +28,12 @@ bench:     ## performance experiments, writes outputs/benchmarks.json
 
 figures:   ## redraw docs/figures (needs matplotlib)
 	$(PY) -m scripts.make_figures
+
+EXPORT ?= data/app_export/sample_budgeting101_sql.csv
+app:       ## load a Budgeting 101 app export (EXPORT=path/to/budgeting101_sql.csv) into outputs/app.db
+	$(PY) -m scripts.load_app_export $(EXPORT)
+	$(PY) -m scripts.run_checks --db outputs/app.db
+	$(PY) -m scripts.run_queries --db outputs/app.db
 
 test:      ## unit + end-to-end tests
 	$(PY) -m unittest discover -s tests -t .

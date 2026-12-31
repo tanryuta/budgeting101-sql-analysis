@@ -37,7 +37,7 @@ Developed and tested on Python 3.12 with SQLite 3.45. It avoids newer-Python syn
 ```bash
 git clone <this repo> && cd budgeting101-sql
 make all              # build the database, run checks and queries, score everything
-make test             # 65 tests
+make test             # 81 tests
 ```
 
 No `make`? Run the steps directly:
@@ -77,7 +77,8 @@ flowchart LR
 | Analysis views | `sql/03_views.sql` | One definition of "spend"; zero-filled month calendar |
 | Analysis | `sql/queries/q01` to `q09` | Window functions, anomaly detection, recurring charges, forecast backtest |
 | Checks | `sql/checks/c01` to `c07` | Orphans, row accounting, gaps, balance reconciliation, sign sanity |
-| Proof | `scripts/evaluate.py`, `scripts/benchmarks.py`, `tests/` | Scores against ground truth, timings, 65 tests |
+| App export | `sql/app_export/*.sql`, `scripts/load_app_export.py` | Loads a CSV from the Budgeting 101 app with the app's own categories (D27) |
+| Proof | `scripts/evaluate.py`, `scripts/benchmarks.py`, `tests/` | Scores against ground truth, timings, 81 tests |
 
 ## The analysis queries
 
@@ -99,7 +100,7 @@ flowchart LR
 
 ## Why it is built this way
 
-**[docs/DECISIONS.md](docs/DECISIONS.md)** records 26 decisions, each with context, the options considered, the trade-off, and the evidence (a test, a benchmark, or an evaluation score). A few examples:
+**[docs/DECISIONS.md](docs/DECISIONS.md)** records 27 decisions, each with context, the options considered, the trade-off, and the evidence (a test, a benchmark, or an evaluation score). A few examples:
 
 | Decision | One-line reason | Evidence |
 | --- | --- | --- |
@@ -119,6 +120,18 @@ Four mistakes were found by *measuring* and are documented because they are the 
 3. **A test passed even though transfers were being counted as spending**, because the two legs of a card payment cancel out. Mutation testing exposed it, and a one-sided test now covers it (D09).
 4. **The first threshold looked perfect, but it was chosen on the same data** it was scored on. It was re-chosen on separate validation datasets (D24).
 
+## Load your budget from the Budgeting 101 app
+
+The [Budgeting 101](https://github.com/tanryuta/budgeting101) app has an **Export to SQL** button (under every tab). It saves `budgeting101_sql.csv`, which this project loads into its own database, with the categories you chose in the app:
+
+```bash
+python -m scripts.load_app_export budgeting101_sql.csv     # builds outputs/app.db
+python -m scripts.run_checks  --db outputs/app.db          # same data-quality checks
+python -m scripts.run_queries --db outputs/app.db          # same queries, results in outputs/results_app/
+```
+
+Try it without the app: `make app` loads the sample export in `data/app_export/`. Each app item becomes one row on the 1st of its month, because the app stores monthly amounts rather than single purchases. How it works, what changes and what doesn't: [docs/APP_EXPORT.md](docs/APP_EXPORT.md) and decision [D27](docs/DECISIONS.md#d27-load-the-budgeting-101-apps-export-through-the-same-pipeline).
+
 ## Use your own statements
 
 1. Put your exports in `data/raw/`, named after the account: `chequing.csv`, `credit_card.csv` (add the account in `sql/seed/reference_data.sql` if you use another name).
@@ -133,10 +146,11 @@ Keep real statements out of public repositories (`data/raw/` is where the synthe
 ```
 sql/            schema, parse view, views, seed data, load steps, queries, checks
 scripts/        thin Python: generate data, load, run, evaluate, benchmark, chart
-tests/          65 tests (hand-calculated fixtures, end-to-end scores, mutation-checked)
+tests/          81 tests (hand-calculated fixtures, end-to-end scores, mutation-checked)
 data/raw/       the synthetic bank exports (seed 42)
+data/app_export/ a sample export from the Budgeting 101 app (its six example months)
 data/           ground_truth.csv (the answer key) and ground_truth_meta.json
-docs/           DECISIONS.md, EVALUATION.md, BENCHMARKS.md, DATA_DICTIONARY.md, figures/
+docs/           DECISIONS.md, EVALUATION.md, BENCHMARKS.md, DATA_DICTIONARY.md, APP_EXPORT.md, figures/
 ```
 
 ## Limitations

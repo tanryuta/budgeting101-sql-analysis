@@ -9,7 +9,7 @@ Every non-obvious choice in this project is recorded here in the same shape:
 - **Evidence**: the test, benchmark or evaluation number that backs it up
 - **Concept**: the general idea behind the decision
 
-The IDs (D01 to D26) are referenced from comments in the SQL and Python files, so you can jump from a line of code to the reasoning behind it.
+The IDs (D01 to D27) are referenced from comments in the SQL and Python files, so you can jump from a line of code to the reasoning behind it.
 
 > **About the "Concept" lines.** They link each decision to a general topic in data analysis or computer science (for example floating-point round-off error, asymptotic analysis, caching, or validation versus test data). The topics were chosen by checking the public UBC course descriptions for CPSC 330 (Applied Machine Learning), CPSC 320 (Algorithm Design and Analysis), CPSC 313 (Hardware and Operating Systems) and CPSC 302 (Numerical Computation). They are study-notes that connect theory to a concrete use, not claims about what any particular assignment required.
 
@@ -22,7 +22,7 @@ The IDs (D01 to D26) are referenced from comments in the SQL and Python files, s
 | Performance | [D11](#d11-add-indexes-only-where-measurement-justifies-them), [D12](#d12-views-define-spend-once), [D18](#d18-window-functions-instead-of-self-joins) |
 | Analysis | [D13](#d13-a-zero-filled-calendar), [D17](#d17-percent-change-needs-a-rule-for-zero), [D19](#d19-never-let-the-future-leak-into-the-baseline), [D20](#d20-variance-without-sqrt-and-with-n1), [D21](#d21-detecting-recurring-charges), [D22](#d22-tolerate-one-missing-month), [D23](#d23-two-pass-baseline-to-avoid-masking), [D26](#d26-pareto-analysis-is-a-greedy-algorithm) |
 | Evaluation | [D15](#d15-synthetic-seeded-data-with-ground-truth), [D24](#d24-tune-on-validation-data-report-on-test-data) |
-| Scope | [D25](#d25-why-sqlite-and-what-would-change-elsewhere) |
+| Scope | [D25](#d25-why-sqlite-and-what-would-change-elsewhere), [D27](#d27-load-the-budgeting-101-apps-export-through-the-same-pipeline) app export |
 
 ---
 
@@ -280,6 +280,16 @@ Ties go to the smaller z (more sensitive), because for a budget alert a missed s
 **Why this is optimal.** Taking the largest first yields the **smallest** set of merchants that covers 80% (an exchange argument: replacing any chosen merchant with a smaller one can only reduce coverage).
 **Evidence.** 12 merchants account for 80% of all spending; rent alone is 40.4% (`outputs/results/q04_pareto_merchants.csv`). `tests/test_queries.py::test_pareto_cumulative_share_and_cutoff`.
 **Concept.** Greedy algorithms and exchange arguments (CPSC 320).
+
+## D27. Load the Budgeting 101 app's export through the same pipeline
+
+**Context.** The Budgeting 101 app has an **Export to SQL** button. Its CSV holds every budget item already categorized by the person, not raw bank text, and it should feed this project's checks and queries without a second, parallel pipeline.
+**Options.** (a) A separate loader with its own validation. (b) Have the app write SQL `INSERT` statements. (c) Keep the bank-file format for the first four columns, add a `Category` column, and reuse the existing loader.
+**Decision.** (c). `scripts/load_app_export.py` builds a fresh database (`outputs/app.db` by default), runs `sql/app_export/01_reset_reference.sql` to remove the seed accounts, merchants, keyword rules and categories, adds the app's categories and **one exact-match rule per description** (no `%` wildcards, so `Rent` cannot also match `Rental car`), then loads the rows with the unchanged `load_db.load_file`.
+**Why.** Every row still goes through the strict parse view, quarantine and balance-aware dedupe, so the export is validated exactly like a bank file, and the person's categories are kept instead of being re-guessed from keywords. Option (b) would run SQL text from a file straight into the database and skip validation.
+**Trade-off.** The app stores monthly amounts, so each item becomes one row on the 1st of its month: recurring-charge and price-change queries work at month level, and `q09` needs 13+ months before it returns anything. A merchant can have only one category (D06), so a description in two categories or a category with both money in and out stops the load with a message rather than being guessed (the app's export splits such names itself). A category's kind comes from the sign of its amounts.
+**Evidence.** `tests/test_app_export.py` (16 tests): the app-made fixture loads with 0 rejected rows, every row keeps its app category, monthly totals match the CSV to the cent, no error-level check fails, the balance chain reconciles, every query runs, and bad inputs are refused with a reason.
+**Concept.** Reusing one validated path for every input (a single source of truth), and contract tests between two systems that share a file format.
 
 ---
 
