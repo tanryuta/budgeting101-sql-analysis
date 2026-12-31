@@ -58,6 +58,9 @@ All money is stored as **integer cents** (see decision D03). Dates are ISO-8601 
 | `reason` | `bad_date`, `missing_description` or `bad_amount` |
 | `*_raw` | The original values, for debugging |
 
+### Databases built from an app export
+`scripts/load_app_export.py` builds a separate database (`outputs/app.db`) with the same tables. Its reference data comes from the export instead of `sql/seed/reference_data.sql`: one account, `budgeting101_app`; the app's categories (kind `income` or `expense` from the sign of their amounts) plus `Uncategorized`; one merchant per description, each with one exact-match rule (no `%`). See [APP_EXPORT.md](APP_EXPORT.md).
+
 ## Views
 
 | View | Purpose |

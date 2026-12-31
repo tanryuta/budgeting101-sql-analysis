@@ -6,10 +6,11 @@ rows" means "pass". The first comment line declares the severity:
     -- severity: warning   -> reported, does not fail the run
     -- severity: info      -> informational listing (never "fails")
 
-Run:  python -m scripts.run_checks
+Run:  python -m scripts.run_checks [--db outputs/app.db]
 """
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 
@@ -32,8 +33,11 @@ def run_all(con) -> list[dict]:
     return results
 
 
-def main() -> int:
-    con = common.connect()
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--db", default=str(common.DB_PATH), help="database to check")
+    args = ap.parse_args(argv)
+    con = common.connect(args.db)
     results = run_all(con)
     print(f"{'check':<32}{'severity':<10}{'rows':>6}  status")
     for r in results:
